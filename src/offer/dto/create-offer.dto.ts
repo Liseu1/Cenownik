@@ -1,0 +1,20 @@
+import { IsNotEmpty, IsNumber, IsPositive, IsString } from "class-validator";
+
+export class CreateOfferDto {
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @IsString()
+  @IsNotEmpty()
+  link: string;
+
+  @IsNotEmpty()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  priceThreshold: number;
+
+  @IsNotEmpty()
+  @IsNumber()
+  userId: number;
+}
