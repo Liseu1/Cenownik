@@ -1,9 +1,9 @@
 import { Prisma } from "@prisma/client";
-import { DatabaseService } from "src/database/database.service";
-import { handleError } from "src/utils/database-error-handler";
 
 import { Injectable } from "@nestjs/common";
 
+import { DatabaseService } from "../database/database.service";
+import { handleError } from "../utils/database-error-handler";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
 

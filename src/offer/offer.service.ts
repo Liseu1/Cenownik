@@ -1,9 +1,9 @@
-import { Prisma } from "generated/prisma/browser";
-import { DatabaseService } from "src/database/database.service";
-import { handleError } from "src/utils/database-error-handler";
+import { Prisma } from "@prisma/client";
 
 import { Injectable } from "@nestjs/common";
 
+import { DatabaseService } from "../database/database.service";
+import { handleError } from "../utils/database-error-handler";
 import { CreateOfferDto } from "./dto/create-offer.dto";
 import { UpdateOfferDto } from "./dto/update-offer.dto";
 
