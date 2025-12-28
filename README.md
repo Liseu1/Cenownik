@@ -1,98 +1,118 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Cenownik
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Aplikacja backendowa napisana w NestJS służąca do automatycznego monitorowania cen produktów w sklepach internetowych (obecnie RTV EURO AGD) i powiadamiania użytkownika o przecenach.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Technologie
 
-## Description
+- **Framework:** NestJS
+- **Baza danych:** PostgreSQL
+- **ORM:** Prisma
+- **Scraping:** Puppeeteer extra + stealth plugin
+- **Mailing:** Nodemailer + EJS
+- **Dokumentacja:** Swagger
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+---
 
-## Project setup
+## Funkcjonalności wg metody MoSCoW
 
-```bash
-$ npm install
-```
+### M – Must have (Wymagane)
 
-## Compile and run the project
+#### Zapisywanie danych do bazy danych (link do oferty, cena docelowa)
 
-```bash
-# development
-$ npm run start
+- przechowywanie linku do oferty
+- przechowywanie ustawionej ceny docelowej
 
-# watch mode
-$ npm run start:dev
+Implementacja:
+Model `Offer`, przechowujący informacje:
 
-# production mode
-$ npm run start:prod
-```
+- `link` – adres URL do śledzonego produktu (walidowany pod kątem domeny sklepu).
+- `priceThreshold` – cena docelowa, poniżej której wysyłamy maila.
 
-## Run tests
+#### Scrapowanie cen z podanych linków
 
-```bash
-# unit tests
-$ npm run test
+Implementacja:
+`PriceScraperService`.
 
-# e2e tests
-$ npm run test:e2e
+---
 
-# test coverage
-$ npm run test:cov
-```
+### S – Should have (Powinny być)
 
-## Deployment
+#### Wysyłanie powiadomień mailowych
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Implementacja:
+`MailModule` wykorzystujący `nodemailer`.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+- Używamy szablonów EJS (`price-alert.ejs`), aby generować wiadomości HTML zawierające nazwę produktu, nową cenę oraz link do sklepu.
+- Do testowania korzystałem z `Ethereal Mail`
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+#### Konfigurowalna częstotliwość scrapowania
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Implementacja:
+Każda oferta w bazie danych posiada pole `checkInterval` (w sekundach) oraz `nextCheckAt`.
 
-## Resources
+- Serwis `PriceMonitorService` wykorzystuje `Cron`'a , który uruchamia się co minutę.
+- Algorytm pobiera z bazy tylko te oferty, których czas `nextCheckAt` już minął, co pozwala na indywidualne ustawienie częstotliwości odświeżania dla każdego produktu osobno (np. co 5 minut lub co godzinę).
 
-Check out a few resources that may come in handy when working with NestJS:
+---
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### C – Could have (Opcjonalne)
 
-## Support
+#### Logowanie użytkowników – aby wiedzieć, komu wysłać maila
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Implementacja: brak - maile wysyłamy po userId przypisanym do oferty
 
-## Stay in touch
+#### Historia cen wraz z datami osiągnięcia progów
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Implementacja:
+Stworzono osobną tabelę `PriceHistory` oraz serwis `PriceHistoryService`.
 
-## License
+- Każde udane pobranie ceny przez scrapera tworzy nowy rekord w historii, zawierający: cenę, datę sprawdzenia oraz flagę `thresholdMet` (czy cena była poniżej progu), co pozwala na późniejszą analizę.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+---
+
+### W – Want (Na przyszłość)
+
+#### Pingowanie / powiadomienia na Discordzie
+
+Implementacja: brak
+
+---
+
+## Dokumentacja
+
+Projekt posiada automatycznie generowaną dokumentację przez `Swagger`'a
+
+Po uruchomieniu aplikacji dokumentacja dostępna jest pod adresem:
+`http://localhost:3000/api`
+
+## Jak uruchomić?
+
+1.  Zainstaluj zależności:
+
+    ```
+    npm install
+    ```
+
+2.  Skonfiguruj plik `.env`, np.:
+
+    ```
+    # Baza Danych
+    DATABASE_URL="postgresql://user:password@localhost:5432/cenownik_db"
+
+    # SMTP
+    MAIL_HOST=smtp.ethereal.email
+    MAIL_PORT=587
+    MAIL_USER="user"
+    MAIL_PASS="password"
+    ```
+
+3.  Uruchom migracje bazy danych:
+
+    ```
+    npx prisma migrate dev
+    ```
+
+4.  Uruchom aplikację:
+    ```
+    npm run start
+    ```

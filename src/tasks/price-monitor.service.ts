@@ -46,7 +46,6 @@ export class PriceMonitorService {
           });
 
           if (currentPrice <= offer.priceThreshold && offer.user.email) {
-            this.logger.log("sending");
             await this.mailService.sendPriceAlert(
               offer.user.email,
               offer.name,
