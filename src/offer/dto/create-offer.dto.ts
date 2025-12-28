@@ -1,12 +1,24 @@
-import { IsNotEmpty, IsNumber, IsPositive, IsString } from "class-validator";
+import {
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+  IsString,
+  IsUrl,
+  Min,
+} from "class-validator";
+
+import { IsAllowedDomain } from "../../validators/domain-validator.decorator";
 
 export class CreateOfferDto {
   @IsString()
   @IsNotEmpty()
   name: string;
 
-  @IsString()
+  @IsUrl()
   @IsNotEmpty()
+  @IsAllowedDomain()
   link: string;
 
   @IsNotEmpty()
@@ -17,4 +29,9 @@ export class CreateOfferDto {
   @IsNotEmpty()
   @IsNumber()
   userId: number;
+
+  @IsOptional()
+  @Min(300)
+  @IsInt()
+  checkInterval?: number;
 }

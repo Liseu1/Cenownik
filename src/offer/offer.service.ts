@@ -11,7 +11,12 @@ import { UpdateOfferDto } from "./dto/update-offer.dto";
 export class OfferService {
   constructor(private database: DatabaseService) {}
   async create(createOfferDto: CreateOfferDto) {
-    return this.database.offer.create({ data: createOfferDto });
+    try {
+      return await this.database.offer.create({ data: createOfferDto });
+    } catch (error: unknown) {
+      const databaseError = error as Prisma.PrismaClientKnownRequestError;
+      handleError(databaseError.code);
+    }
   }
 
   async findAll() {
@@ -20,8 +25,8 @@ export class OfferService {
 
   async findOne(id: number) {
     try {
-      const user = this.database.offer.findFirst({ where: { id } });
-      return await user;
+      const offer = this.database.offer.findUniqueOrThrow({ where: { id } });
+      return await offer;
     } catch (error: unknown) {
       const databaseError = error as Prisma.PrismaClientKnownRequestError;
       handleError(databaseError.code);
@@ -30,16 +35,17 @@ export class OfferService {
 
   async update(id: number, updateOfferDto: UpdateOfferDto) {
     try {
-      const user = this.database.offer.update({
+      const offer = this.database.offer.update({
         where: { id },
         data: {
           name: updateOfferDto.name,
           link: updateOfferDto.link,
           priceThreshold: updateOfferDto.priceThreshold,
           userId: updateOfferDto.userId,
+          checkInterval: updateOfferDto.checkInterval,
         },
       });
-      return await user;
+      return await offer;
     } catch (error: unknown) {
       const databaseError = error as Prisma.PrismaClientKnownRequestError;
       handleError(databaseError.code);

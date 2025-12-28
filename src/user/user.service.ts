@@ -11,7 +11,12 @@ import { UpdateUserDto } from "./dto/update-user.dto";
 export class UserService {
   constructor(private database: DatabaseService) {}
   async create(createUserDto: CreateUserDto) {
-    return this.database.user.create({ data: createUserDto });
+    try {
+      return await this.database.user.create({ data: createUserDto });
+    } catch (error: unknown) {
+      const databaseError = error as Prisma.PrismaClientKnownRequestError;
+      handleError(databaseError.code);
+    }
   }
 
   async findAll() {

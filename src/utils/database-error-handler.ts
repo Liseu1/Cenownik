@@ -10,5 +10,8 @@ export function handleError(errorCode: string) {
     case "P2002": {
       throw new ConflictException("Unique constraint failed");
     }
+    case "P2003": {
+      throw new ConflictException("Foreign key constraint failed");
+    }
   }
 }
