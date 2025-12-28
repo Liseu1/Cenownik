@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <style>
+      .button {
+        background-color: #4caf50;
+        color: white;
+        padding: 10px 20px;
+        text-decoration: none;
+        border-radius: 5px;
+        display: inline-block;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Cześć!</h2>
+    <p>Mamy świetną wiadomość. Produkt, który obserwujesz:</p>
+
+    <h3><%= name %></h3>
+
+    <p>
+      Właśnie osiągnął cenę:
+      <b style="color: #d9534f; font-size: 18px"><%= price %> PLN</b>
+    </p>
+
+    <br />
+    <a href="<%= link %>" class="button">Idź do sklepu</a>
+  </body>
+</html>
